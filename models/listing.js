@@ -30,7 +30,35 @@ const ListingSchema=new Schema({
     owner:{
         type:Schema.Types.ObjectId,
         ref:"User",
-    }
+    },
+    geometry:{
+        type:{
+            type:String,
+            enum:['Point'],
+            required:true
+        },
+        coordinates:{
+            type:[Number],
+            required:true
+        }
+    },
+    category: {
+    type: String,
+    enum: [
+        "Trending",
+        "Rooms",
+        "Iconic cities",
+        "Mountains",
+        "Castle",
+        "Amazing Pools",
+        "Camping",
+        "Farms",
+        "Arctic",
+        "Domes",
+        "Boats"
+    ],
+    default: "Trending"
+}
 }
 
     
