@@ -2,10 +2,32 @@ const Listing=require("../models/listing.js");
 const mbxGeocoding=require('@mapbox/mapbox-sdk/services/geocoding');
 const mapToken=process.env.MAP_TOKEN;
 const geocodingClient=mbxGeocoding({accessToken:mapToken})
-module.exports.index=async (req,res)=>{
-    const allListings=await Listing.find({});
-    res.render("./listings/index.ejs",{allListings})
-}
+module.exports.index = async (req, res) => {
+
+    let { search } = req.query;
+
+    let filter = {};
+
+    if (search && search.trim() !== "") {
+
+        filter = {
+            $or: [
+                { location: { $regex: search, $options: "i" } },
+                { country: { $regex: search, $options: "i" } },
+                { title: { $regex: search, $options: "i" } }
+            ]
+        };
+
+    }
+
+    const allListings = await Listing.find(filter);
+
+    res.render("./listings/index.ejs", {
+        allListings,
+        search
+    });
+
+};
 
 module.exports.createform=(req,res)=>{
     res.render("./listings/create.ejs");
