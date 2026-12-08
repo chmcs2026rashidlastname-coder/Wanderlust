@@ -11,6 +11,7 @@ const ExpressError=require('./utils/ExpressError.js');
 const listings=require("./routes/listing.js");
 const reviews=require("./routes/reviews.js");
 const session=require("express-session");
+const MongoStore = require("connect-mongo").default;
 const flash=require("connect-flash");
 const passport=require('passport');
 const LocalPassword=require('passport-local');
@@ -19,8 +20,23 @@ const User=require('./models/user.js');
 const users=require('./routes/users.js');
 //const ejsMate = require("ejs-mate");
 
+//dns.setServers(["1.1.1.1","8.8.4.4"]);
 
+const dbUrl=process.env.MONGO_URL;
+const store=MongoStore.create(
+    {
+       mongoUrl:dbUrl,
+       crypto:{
+        secret:"mysupersecretcode"
+       },
+       touchAfter:24*3600,
+    }
+);
+store.on("error",(err)=>{
+    console.log("ERROR in MONGO SESSION STORE",err);
+});
 const sessionOptions={
+    store,
     secret:"mySuperSecretCode",
     resave:false,
     saveUninitialized:true,
@@ -53,7 +69,7 @@ main().then(()=>{
     console.log("Error:"+err);
 })
 async function main(){
-    await mongoose.connect("mongodb://127.0.0.1:27017/wanderlust");
+    await mongoose.connect(dbUrl);
 }
 app.set("view engine","ejs");
 app.set("views",path.join(__dirname,"views"));
