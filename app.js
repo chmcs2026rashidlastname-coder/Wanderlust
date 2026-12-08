@@ -103,7 +103,7 @@ app.use((err,req,res,next)=>{
   //  next(err);
     res.render("error.ejs",{err,status,message});
 })
-
-app.listen(8080,()=>{
+const port=process.env.PORT || 8080;
+app.listen(port,()=>{
     console.log("App is listening on port 8080");
 })
